@@ -1,35 +1,55 @@
 import requests
 import os
-import re
+import time
+from urllib.parse import quote
+from bs4 import BeautifulSoup
 
 def download_images(query, num_images=10):
-    url = f"https://www.google.com/search?tbm=isch&q={query}"
+    search_url = f"https://www.bing.com/images/search?q={quote(query)}"
     
     headers = {
         "User-Agent": "Mozilla/5.0"
     }
 
-    res = requests.get(url, headers=headers)
-    html = res.text
+    response = requests.get(search_url, headers=headers)
+    soup = BeautifulSoup(response.text, "html.parser")
 
-    # tìm link ảnh trong HTML
-    image_urls = re.findall(r'"(https://[^"]+\.(?:jpg|jpeg|png))"', html)
+    image_tags = soup.find_all("img")
 
     os.makedirs(query, exist_ok=True)
 
     count = 0
-    for i, link in enumerate(image_urls):
+    for img in image_tags:
         if count >= num_images:
             break
+
+        link = img.get("src") or img.get("data-src")
+
+        if not link or not link.startswith("http"):
+            continue
+
         try:
             img_data = requests.get(link, timeout=5).content
-            with open(f"{query}/img_{count}.jpg", "wb") as f:
+
+            if len(img_data) < 1000:  # tránh ảnh lỗi nhỏ xíu
+                continue
+
+            file_path = os.path.join(query, f"img_{count}.jpg")
+
+            with open(file_path, "wb") as f:
                 f.write(img_data)
-            print(f"Downloaded {count}")
+
+            print(f"✅ Downloaded {count+1}")
             count += 1
-        except:
-            pass
+
+            time.sleep(0.5)  # tránh bị block
+
+        except Exception as e:
+            print(f"❌ Error: {e}")
+            continue
+
+    print(f"\n🎉 Done. Downloaded {count} images.")
 
 if __name__ == "__main__":
-    keyword = input("type keyword 4 crawl: ")
-    download_images(keyword, 5)
+    keyword = input("Type keyword to crawl: ")
+    download_images(keyword, 10)
