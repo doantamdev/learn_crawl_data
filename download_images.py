@@ -39,13 +39,13 @@ def download_images(query, num_images=10):
             with open(file_path, "wb") as f:
                 f.write(img_data)
 
-            print(f"✅ Downloaded {count+1}")
+            print(f" Downloaded {count+1}")
             count += 1
 
             time.sleep(0.5)  # tránh bị block
 
         except Exception as e:
-            print(f"❌ Error: {e}")
+            print(f" Error: {e}")
             continue
 
     print(f"\n🎉 Done. Downloaded {count} images.")
