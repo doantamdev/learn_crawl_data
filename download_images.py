@@ -34,5 +34,5 @@ def download_images(query, num_images):
             pass
 
 if __name__ == "__main__":
-    keyword = input("Nhập từ khóa: ")
+    keyword = input("type keyword 4 crawl : ")
     download_images(keyword, 5)
